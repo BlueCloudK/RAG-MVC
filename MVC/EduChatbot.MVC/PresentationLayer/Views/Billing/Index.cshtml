@@ -1,0 +1,47 @@
+@model ServiceLayer.Models.BillingPortalDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Gói dịch vụ";
+    ViewData["AdminActive"] = "billing";
+}
+
+<header class="page-head">
+    <div>
+        <div class="eyebrow">Organization billing</div>
+        <h1 class="page-title"><i class="bi bi-credit-card"></i> Gói dịch vụ</h1>
+        <p class="page-copy">Quản lý gói và hạn mức dùng chung của @Model.Organization?.Name.</p>
+    </div>
+    <a class="btn-ui primary" asp-action="Pricing"><i class="bi bi-gem"></i> Đổi gói</a>
+</header>
+
+<section class="metric-row">
+    <div class="metric"><i class="bi bi-chat metric-icon"></i><div class="metric-value">@Model.Subscription?.QuestionsUsedToday/@(Model.Subscription?.IsUnlimited == true ? "∞" : Model.Subscription?.MaxQuestionsPerDay)</div><div class="metric-label">Câu hỏi hôm nay</div></div>
+    <div class="metric"><i class="bi bi-file-earmark metric-icon"></i><div class="metric-value">@Model.Subscription?.DocumentsUsed/@(Model.Subscription?.IsUnlimited == true ? "∞" : Model.Subscription?.MaxDocuments)</div><div class="metric-label">Tài liệu</div></div>
+    <div class="metric"><i class="bi bi-journal metric-icon"></i><div class="metric-value">@Model.Subscription?.SubjectsUsed/@(Model.Subscription?.IsUnlimited == true ? "∞" : Model.Subscription?.MaxSubjects)</div><div class="metric-label">Môn học</div></div>
+    <div class="metric"><i class="bi bi-people metric-icon"></i><div class="metric-value">@Model.Subscription?.MembersUsed/@(Model.Subscription?.IsUnlimited == true ? "∞" : Model.Subscription?.MaxMembers)</div><div class="metric-label">Thành viên</div></div>
+</section>
+
+<section class="panel" style="margin-bottom:18px;">
+    <div class="panel-head">
+        <div><div class="panel-title">Gói hiện tại: @Model.Subscription?.PlanName</div><div class="panel-note">Hạn mức áp dụng cho toàn bộ organization, không áp dụng riêng từng tài khoản.</div></div>
+        <span class="badge success"><i class="bi bi-check-circle"></i> Đang hoạt động</span>
+    </div>
+    @if (Model.CanManageBilling)
+    {
+        <form asp-action="Cancel" method="post" style="padding:16px 17px;"><button type="submit" class="btn-ui danger"><i class="bi bi-x-circle"></i> Hủy về gói Free</button></form>
+    }
+</section>
+
+<section class="panel">
+    <div class="panel-head"><div><div class="panel-title">Lịch sử hóa đơn</div><div class="panel-note">Các giao dịch mock đã thực hiện trong hệ thống.</div></div></div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>Hóa đơn</th><th>Gói</th><th>Số tiền</th><th>Trạng thái</th><th>Thanh toán lúc</th></tr></thead>
+        <tbody>
+        @foreach (var invoice in Model.Invoices)
+        {
+            <tr><td>@invoice.InvoiceNumber</td><td>@invoice.PlanName</td><td>@invoice.Amount.ToString("N0") @invoice.Currency</td><td>@invoice.Status</td><td>@invoice.PaidAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td></tr>
+        }
+        @if (!Model.Invoices.Any()) { <tr><td colspan="5" class="empty">Chưa có hóa đơn.</td></tr> }
+        </tbody>
+    </table></div>
+</section>

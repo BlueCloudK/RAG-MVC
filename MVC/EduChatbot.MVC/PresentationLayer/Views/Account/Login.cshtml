@@ -1,0 +1,60 @@
+@model ServiceLayer.Models.LoginInput
+@{
+    Layout = null;
+    ViewData["Title"] = "Login";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login - EduChatbot</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-brand">
+            <a class="auth-back" asp-controller="Home" asp-action="Index">Back to subjects</a>
+            <div>
+                <p class="auth-kicker">EduChatbot RAG</p>
+                <h1>Secure AI study workspace.</h1>
+                <p class="auth-copy">Sign in to your school workspace to study indexed documents, manage courses, and track AI usage.</p>
+            </div>
+            <div class="auth-metrics">
+                <span><strong>B2B</strong> workspace</span>
+                <span><strong>RAG</strong> sources</span>
+                <span><strong>Billing</strong> mock</span>
+            </div>
+        </section>
+
+        <section class="auth-card">
+            <div class="auth-card-head">
+                <p class="auth-kicker">Welcome back</p>
+                <h2>Login</h2>
+            </div>
+
+            <form asp-action="Login" method="post" class="auth-form">
+                <input asp-for="ReturnUrl" type="hidden" />
+                <div asp-validation-summary="All" class="auth-errors"></div>
+
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email" autocomplete="username" placeholder="student@educhatbot.local" />
+
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password" type="password" autocomplete="current-password" placeholder="Enter password" />
+
+                <div class="auth-row">
+                    <label class="auth-check">
+                        <input asp-for="RememberMe" />
+                        <span>Remember me</span>
+                    </label>
+                    <a asp-action="Register">Create student account</a>
+                </div>
+
+                <button type="submit">Login</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,147 @@
+@{
+    Layout = null;
+    var activePage = ViewData["AdminActive"]?.ToString() ?? "users";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - EduChatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; color: #edf0f7; background: #101012; font-family: Inter, system-ui, sans-serif; }
+        a { color: inherit; text-decoration: none; }
+        button, input, select { font: inherit; }
+        .topbar { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 26px; border-bottom: 1px solid #28282e; background: #131315; }
+        .brand, .top-actions, .profile, .sidebar-link, .btn-ui, .page-title, .table-user, .badge, .mobile-nav { display: flex; align-items: center; }
+        .brand { gap: 10px; color: #f8f9fc; font-size: 1.04rem; font-weight: 800; }
+        .brand-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; color: #fff; background: linear-gradient(135deg, #6875f5, #8755b9); }
+        .top-actions { gap: 8px; }
+        .profile { gap: 7px; color: #aeb6c5; font-size: .78rem; }
+        .profile strong { color: #f0f3f8; }
+        .btn-ui { min-height: 36px; justify-content: center; gap: 7px; padding: 8px 11px; border: 1px solid #303038; border-radius: 8px; color: #d8dde8; background: #19191d; cursor: pointer; font-size: .78rem; font-weight: 700; }
+        .btn-ui:hover { color: #fff; border-color: #6675ee; background: rgba(102,117,238,.12); }
+        .btn-ui.primary { color: #fff; border-color: #6070e8; background: #5262d6; }
+        .btn-ui.primary:hover { background: #6272e7; }
+        .btn-ui.danger { color: #ff96a2; border-color: #4a2b31; background: #24191c; }
+        .btn-ui.icon { width: 34px; padding: 0; }
+        .admin-shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: calc(100vh - 64px); }
+        .sidebar { padding: 22px 15px; border-right: 1px solid #28282e; background: #141416; }
+        .sidebar-kicker, .eyebrow { color: #929eff; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+        .sidebar-nav { display: grid; gap: 5px; margin-top: 15px; }
+        .sidebar-link { gap: 10px; min-height: 40px; padding: 0 11px; border: 1px solid transparent; border-radius: 8px; color: #aeb6c5; font-size: .8rem; font-weight: 700; }
+        .sidebar-link:hover, .sidebar-link.active { color: #f4f6fb; border-color: #384172; background: #20233b; }
+        .sidebar-link i { color: #8490ff; }
+        .sidebar-note { margin-top: 24px; padding: 12px; border: 1px solid #292930; border-radius: 8px; color: #969eae; background: #18181c; font-size: .72rem; line-height: 1.55; }
+        .content { min-width: 0; padding: 30px 30px 54px; }
+        .content-inner { max-width: 1240px; margin: 0 auto; }
+        .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+        .page-title { gap: 10px; margin: 6px 0 0; color: #f7f9fd; font-size: 1.6rem; font-weight: 800; }
+        .page-title i { color: #8290ff; }
+        .page-copy { max-width: 700px; margin: 7px 0 0; color: #9fa7b7; font-size: .83rem; line-height: 1.55; }
+        .metric-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; overflow: hidden; border: 1px solid #292930; border-radius: 9px; background: #18181c; }
+        .metric { min-height: 84px; padding: 14px 16px; border-right: 1px solid #292930; }
+        .metric:last-child { border-right: 0; }
+        .metric-icon { color: #8290ff; font-size: .86rem; }
+        .metric-value { margin-top: 7px; color: #f7f8fc; font-size: 1.22rem; font-weight: 800; }
+        .metric-label { margin-top: 2px; color: #939baa; font-size: .7rem; }
+        .panel { border: 1px solid #292930; border-radius: 9px; background: #18181c; }
+        .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 17px; border-bottom: 1px solid #292930; }
+        .panel-title { color: #e8ebf2; font-size: .92rem; font-weight: 800; }
+        .panel-note { margin-top: 3px; color: #939baa; font-size: .72rem; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 13px 15px; border-bottom: 1px solid #292930; text-align: left; vertical-align: middle; white-space: nowrap; }
+        tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: #1b1b20; }
+        th { color: #949eff; font-size: .65rem; letter-spacing: .07em; text-transform: uppercase; }
+        td { color: #cbd1dc; font-size: .78rem; }
+        .table-user { gap: 10px; }
+        .avatar { width: 32px; height: 32px; display: grid; flex: 0 0 32px; place-items: center; border-radius: 50%; color: #aab2ff; background: #262a46; font-weight: 800; }
+        .user-name { color: #f0f3f8; font-weight: 700; }
+        .user-email { margin-top: 2px; color: #929aaa; font-size: .7rem; }
+        .select-ui { min-width: 126px; height: 34px; padding: 0 29px 0 9px; border: 1px solid #303038; border-radius: 7px; color: #dce1eb; background: #121214; font-size: .76rem; outline: none; }
+        .select-ui:focus { border-color: #6675ee; box-shadow: 0 0 0 3px rgba(102,117,238,.12); }
+        .badge { width: fit-content; gap: 5px; padding: 4px 7px; border: 1px solid #39416c; border-radius: 999px; color: #b7c0ff; background: #20233a; font-size: .68rem; font-weight: 700; }
+        .badge.success { color: #8cd9a8; border-color: #29533b; background: #193123; }
+        .form-grid { display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(210px, 1.4fr) minmax(140px, .8fr) auto; gap: 10px; padding: 16px 17px; }
+        .form-field { display: grid; gap: 6px; }
+        .form-field label { color: #949cab; font-size: .68rem; font-weight: 700; }
+        .form-field .select-ui { width: 100%; min-width: 0; }
+        .form-grid .btn-ui { align-self: end; }
+        .empty { padding: 34px 20px; color: #929aaa; text-align: center; font-size: .8rem; }
+        .billing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .billing-card { display: flex; min-height: 330px; flex-direction: column; padding: 18px; }
+        .billing-card.current { border-color: #5262d6; box-shadow: 0 0 0 1px rgba(82,98,214,.28); }
+        .billing-card .plan-name { color: #f5f7fc; font-size: 1.2rem; font-weight: 800; }
+        .billing-card .plan-price { margin-top: 7px; color: #f5f7fc; font-size: 1.5rem; font-weight: 800; }
+        .billing-card ul { flex: 1; margin: 18px 0; padding-left: 18px; color: #aeb6c5; font-size: .78rem; line-height: 1.9; }
+        .billing-card form .btn-ui, .billing-card > .btn-ui { width: 100%; }
+        .checkout-card { max-width: 640px; margin: 0 auto; padding: 20px; }
+        .detail-row { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-bottom: 1px solid #292930; color: #aeb6c5; font-size: .8rem; }
+        .detail-row strong { color: #f4f6fb; }
+        .mobile-nav { display: none; gap: 7px; margin-bottom: 18px; overflow-x: auto; }
+        @@media (max-width: 900px) {
+            .admin-shell { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .mobile-nav { display: flex; }
+            .content { padding: 22px 18px 42px; }
+            .metric-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .billing-grid { grid-template-columns: 1fr; }
+            .metric:nth-child(2) { border-right: 0; }
+            .metric:nth-child(-n+2) { border-bottom: 1px solid #292930; }
+        }
+        @@media (max-width: 640px) {
+            .topbar { height: auto; align-items: flex-start; flex-direction: column; padding: 12px 16px; }
+            .top-actions { flex-wrap: wrap; }
+            .content { padding: 20px 14px 38px; }
+            .page-head { flex-direction: column; }
+            .form-grid { grid-template-columns: 1fr; }
+            th, td { padding: 11px 12px; }
+        }
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" asp-controller="Home" asp-action="Index">
+        <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+        EduChatbot
+    </a>
+    <div class="top-actions">
+        <span class="profile"><i class="bi bi-shield-check"></i><strong>@User.Identity?.Name</strong><span>Admin</span></span>
+        <a class="btn-ui" asp-controller="Home" asp-action="Index"><i class="bi bi-grid"></i> Workspace</a>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button class="btn-ui danger" type="submit"><i class="bi bi-box-arrow-right"></i> Đăng xuất</button>
+        </form>
+    </div>
+</header>
+<div class="admin-shell">
+    <aside class="sidebar">
+        <div class="sidebar-kicker">Quản trị hệ thống</div>
+        <nav class="sidebar-nav">
+            <a class="sidebar-link @(activePage == "users" ? "active" : "")" asp-controller="Admin" asp-action="Users"><i class="bi bi-people"></i> Người dùng</a>
+            <a class="sidebar-link @(activePage == "memberships" ? "active" : "")" asp-controller="Admin" asp-action="Memberships"><i class="bi bi-person-check"></i> Phân quyền môn học</a>
+            <a class="sidebar-link @(activePage == "activity" ? "active" : "")" asp-controller="Admin" asp-action="Activity"><i class="bi bi-activity"></i> Logs & usage</a>
+            <a class="sidebar-link @(activePage == "billing" ? "active" : "")" asp-controller="Billing" asp-action="Index"><i class="bi bi-credit-card"></i> Gói dịch vụ</a>
+        </nav>
+        <div class="sidebar-note">
+            <strong>Admin console</strong><br />
+            Quản lý tài khoản, vai trò hệ thống và quyền truy cập theo từng môn học.
+        </div>
+    </aside>
+    <main class="content">
+        <div class="content-inner">
+            <nav class="mobile-nav">
+                <a class="btn-ui @(activePage == "users" ? "primary" : "")" asp-controller="Admin" asp-action="Users"><i class="bi bi-people"></i> Người dùng</a>
+                <a class="btn-ui @(activePage == "memberships" ? "primary" : "")" asp-controller="Admin" asp-action="Memberships"><i class="bi bi-person-check"></i> Phân quyền</a>
+                <a class="btn-ui @(activePage == "activity" ? "primary" : "")" asp-controller="Admin" asp-action="Activity"><i class="bi bi-activity"></i> Logs</a>
+                <a class="btn-ui @(activePage == "billing" ? "primary" : "")" asp-controller="Billing" asp-action="Index"><i class="bi bi-credit-card"></i> Gói dịch vụ</a>
+            </nav>
+            @RenderBody()
+        </div>
+    </main>
+</div>
+</body>
+</html>

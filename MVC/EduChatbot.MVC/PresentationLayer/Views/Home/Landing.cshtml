@@ -1,0 +1,53 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EduChatbot - Academic RAG SaaS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #0f0f11; color: #eef2ff; }
+        .wrap { max-width: 1120px; margin: 0 auto; padding: 22px; }
+        .nav { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+        .icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg,#667eea,#764ba2); display: grid; place-items: center; }
+        .btn { border: 1px solid #2a2a2e; background: #17171b; color: #e8eaed; border-radius: 10px; padding: 10px 14px; text-decoration: none; }
+        .primary { border: 0; background: linear-gradient(135deg,#667eea,#764ba2); color: white; font-weight: 800; }
+        .hero { padding: 78px 0 44px; max-width: 780px; }
+        .kicker { color: #94a3ff; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; }
+        h1 { font-size: clamp(2.2rem, 6vw, 4.8rem); line-height: 1.02; margin: 10px 0 18px; }
+        .muted { color: #a8b0bf; line-height: 1.65; font-size: 1.06rem; }
+        .actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+        .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+        .card { border: 1px solid #282832; background: #17171b; border-radius: 14px; padding: 20px; }
+        .card i { color: #667eea; font-size: 1.35rem; }
+        .card strong { display: block; margin: 14px 0 6px; }
+        @@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<main class="wrap">
+    <nav class="nav">
+        <div class="brand"><span class="icon"><i class="bi bi-mortarboard-fill"></i></span> EduChatbot</div>
+        <a class="btn" asp-controller="Account" asp-action="Login">Login</a>
+    </nav>
+    <section class="hero">
+        <div class="kicker">Academic RAG SaaS</div>
+        <h1>AI workspace for schools, lecturers, and students.</h1>
+        <p class="muted">EduChatbot helps organizations turn course documents into grounded AI assistants with role-based access, source citations, document indexing, and subscription-aware usage limits.</p>
+        <div class="actions">
+            <a class="btn primary" asp-controller="Account" asp-action="Login">Open workspace</a>
+            <a class="btn" asp-controller="Billing" asp-action="Pricing">View plans</a>
+        </div>
+    </section>
+    <section class="grid">
+        <div class="card"><i class="bi bi-building"></i><strong>Organization workspace</strong><span class="muted">Subjects, members, and billing are managed at school or class level.</span></div>
+        <div class="card"><i class="bi bi-shield-check"></i><strong>Role-based learning</strong><span class="muted">Lecturers manage content. Students chat only inside enrolled subjects.</span></div>
+        <div class="card"><i class="bi bi-quote"></i><strong>Grounded answers</strong><span class="muted">Responses stay tied to indexed PDF, DOCX, and PPTX sources.</span></div>
+    </section>
+</main>
+</body>
+</html>

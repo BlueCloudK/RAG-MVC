@@ -1,0 +1,41 @@
+@model IEnumerable<ServiceLayer.Models.PricingPlanDto>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Chọn gói dịch vụ";
+    ViewData["AdminActive"] = "billing";
+}
+
+<header class="page-head">
+    <div>
+        <div class="eyebrow">Organization billing</div>
+        <h1 class="page-title"><i class="bi bi-gem"></i> Chọn gói dịch vụ</h1>
+        <p class="page-copy">Gói áp dụng cho toàn bộ organization. Thanh toán được mô phỏng để phục vụ demo.</p>
+    </div>
+    <a class="btn-ui" asp-action="Index"><i class="bi bi-arrow-left"></i> Quay lại</a>
+</header>
+
+<section class="billing-grid">
+@foreach (var plan in Model)
+{
+    <article class="panel billing-card @(plan.IsCurrent ? "current" : "")">
+        <div class="plan-name">@plan.Name</div>
+        <div class="plan-price">@(plan.MonthlyPrice == 0 ? "Miễn phí" : plan.MonthlyPrice.ToString("N0") + " VND/tháng")</div>
+        <ul>
+            <li>@(plan.IsUnlimited ? "Không giới hạn" : plan.MaxQuestionsPerDay) câu hỏi/ngày</li>
+            <li>@(plan.IsUnlimited ? "Không giới hạn" : plan.MaxDocuments) tài liệu</li>
+            <li>@(plan.IsUnlimited ? "Không giới hạn" : plan.MaxSubjects) môn học</li>
+            <li>@(plan.IsUnlimited ? "Không giới hạn" : plan.MaxMembers) thành viên</li>
+            <li>Tối đa @plan.MaxFileSizeMb MB/file</li>
+            <li>Gemini: @(plan.AllowGemini || plan.IsUnlimited ? "Có" : "Không")</li>
+        </ul>
+        @if (plan.IsCurrent)
+        {
+            <span class="btn-ui"><i class="bi bi-check-circle"></i> Gói hiện tại</span>
+        }
+        else
+        {
+            <form asp-action="Checkout" method="post"><input type="hidden" name="planName" value="@plan.Name" /><button class="btn-ui primary" type="submit"><i class="bi bi-arrow-right"></i> Chọn gói</button></form>
+        }
+    </article>
+}
+</section>

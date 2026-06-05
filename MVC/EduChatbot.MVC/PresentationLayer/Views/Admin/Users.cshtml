@@ -1,0 +1,142 @@
+@model ServiceLayer.Models.AdminUserManagementDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "User management";
+    ViewData["AdminActive"] = "users";
+    var adminCount = Model.Users.Count(user => user.Role == "Admin");
+    var lecturerCount = Model.Users.Count(user => user.Role == "Lecturer");
+    var studentCount = Model.Users.Count(user => user.Role == "Student");
+}
+
+<header class="page-head">
+    <div>
+        <div class="eyebrow">Admin console</div>
+        <h1 class="page-title"><i class="bi bi-people"></i> User management</h1>
+        <p class="page-copy">Create accounts and assign system roles. Subscription is managed at organization level, not per account.</p>
+    </div>
+    <div class="top-actions">
+        <a class="btn-ui" asp-action="Activity"><i class="bi bi-activity"></i> Activity audit</a>
+        <a class="btn-ui primary" asp-action="Memberships"><i class="bi bi-person-check"></i> Subject access</a>
+    </div>
+</header>
+
+@if (TempData["SuccessMessage"] is string success)
+{
+    <div class="badge success" style="margin-bottom:14px;"><i class="bi bi-check-circle"></i> @success</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="badge" style="margin-bottom:14px;color:#ffb1ba;border-color:#5a2b34;background:#27191d;"><i class="bi bi-exclamation-triangle"></i> @error</div>
+}
+
+<section class="metric-row" aria-label="User overview">
+    <div class="metric">
+        <i class="bi bi-people metric-icon"></i>
+        <div class="metric-value">@Model.Users.Count</div>
+        <div class="metric-label">Total accounts</div>
+    </div>
+    <div class="metric">
+        <i class="bi bi-shield-check metric-icon"></i>
+        <div class="metric-value">@adminCount</div>
+        <div class="metric-label">Admins</div>
+    </div>
+    <div class="metric">
+        <i class="bi bi-person-workspace metric-icon"></i>
+        <div class="metric-value">@lecturerCount</div>
+        <div class="metric-label">Lecturers</div>
+    </div>
+    <div class="metric">
+        <i class="bi bi-mortarboard metric-icon"></i>
+        <div class="metric-value">@studentCount</div>
+        <div class="metric-label">Students</div>
+    </div>
+</section>
+
+<section class="panel" style="margin-bottom:18px;">
+    <div class="panel-head">
+        <div>
+            <div class="panel-title">Create account</div>
+            <div class="panel-note">Admin creates lecturer/student accounts for the organization. Billing stays on the organization plan.</div>
+        </div>
+        <span class="badge"><i class="bi bi-building"></i> Organization subscription</span>
+    </div>
+    <form class="form-grid" asp-action="CreateUser" method="post" style="grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(160px,.8fr) minmax(160px,.8fr) auto;">
+        <div class="form-field">
+            <label for="createEmail">Email</label>
+            <input class="select-ui" id="createEmail" name="Email" type="email" required placeholder="user@school.edu" />
+        </div>
+        <div class="form-field">
+            <label for="createName">Full name</label>
+            <input class="select-ui" id="createName" name="FullName" type="text" placeholder="Full name" />
+        </div>
+        <div class="form-field">
+            <label for="createPassword">Password</label>
+            <input class="select-ui" id="createPassword" name="Password" type="password" required placeholder="At least 8 chars" />
+        </div>
+        <div class="form-field">
+            <label for="createRole">Role</label>
+            <select class="select-ui" id="createRole" name="Role">
+                @foreach (var role in Model.Roles)
+                {
+                    <option value="@role">@role</option>
+                }
+            </select>
+        </div>
+        <button class="btn-ui primary" type="submit"><i class="bi bi-plus-lg"></i> Create</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <div class="panel-title">Accounts</div>
+            <div class="panel-note">Role defines what a user can do. Plan/quota is controlled by Billing for the whole organization.</div>
+        </div>
+        <span class="badge success"><i class="bi bi-check-circle"></i> @Model.Users.Count accounts</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>System role</th>
+                    <th>Organization role</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    var formId = $"update-user-{user.UserId}";
+                    var initial = string.IsNullOrWhiteSpace(user.FullName) ? user.Email[..1].ToUpperInvariant() : user.FullName[..1].ToUpperInvariant();
+                    <tr>
+                        <td>
+                            <div class="table-user">
+                                <span class="avatar">@initial</span>
+                                <span>
+                                    <span class="user-name">@(string.IsNullOrWhiteSpace(user.FullName) ? "No name" : user.FullName)</span>
+                                    <span class="user-email">@user.Email</span>
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <select class="select-ui" name="Role" form="@formId" aria-label="Role for @user.Email">
+                                @foreach (var role in Model.Roles)
+                                {
+                                    <option value="@role" selected="@(role == user.Role)">@role</option>
+                                }
+                            </select>
+                        </td>
+                        <td>@user.OrganizationRole</td>
+                        <td>
+                            <form id="@formId" asp-action="UpdateUser" method="post">
+                                <input type="hidden" name="UserId" value="@user.UserId" />
+                                <button class="btn-ui" type="submit"><i class="bi bi-check-lg"></i> Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

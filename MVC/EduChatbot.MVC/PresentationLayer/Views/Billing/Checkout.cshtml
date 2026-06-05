@@ -1,0 +1,21 @@
+@model ServiceLayer.Models.CheckoutSessionDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Xác nhận thanh toán";
+    ViewData["AdminActive"] = "billing";
+}
+
+<header class="page-head">
+    <div><div class="eyebrow">Mock checkout</div><h1 class="page-title"><i class="bi bi-receipt"></i> Xác nhận nâng cấp</h1><p class="page-copy">Đây là thanh toán mô phỏng, không gọi cổng thanh toán thật.</p></div>
+</header>
+
+<section class="panel checkout-card">
+    <div class="panel-title" style="margin-bottom:12px;">Nâng cấp lên @Model.PlanName</div>
+    <div class="detail-row"><span>Mã tham chiếu</span><strong>@Model.ReferenceCode</strong></div>
+    <div class="detail-row"><span>Trạng thái</span><strong>@Model.Status</strong></div>
+    <div class="detail-row"><span>Số tiền</span><strong>@Model.Amount.ToString("N0") @Model.Currency</strong></div>
+    <div class="top-actions" style="margin-top:20px;">
+        <a class="btn-ui" asp-action="Pricing"><i class="bi bi-arrow-left"></i> Quay lại</a>
+        <form asp-action="Pay" method="post"><input type="hidden" name="id" value="@Model.Id" /><button class="btn-ui primary" type="submit"><i class="bi bi-check-lg"></i> Thanh toán demo</button></form>
+    </div>
+</section>

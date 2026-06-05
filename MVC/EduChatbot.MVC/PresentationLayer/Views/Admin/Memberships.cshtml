@@ -1,0 +1,159 @@
+@model ServiceLayer.Models.AdminMembershipManagementDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Phân quyền môn học";
+    ViewData["AdminActive"] = "memberships";
+    var leadCount = Model.Memberships.Count(item => item.RoleInSubject == "SubjectLead");
+    var lecturerCount = Model.Memberships.Count(item => item.RoleInSubject == "Lecturer");
+    var studentCount = Model.Memberships.Count(item => item.RoleInSubject == "Student");
+}
+
+<header class="page-head">
+    <div>
+        <div class="eyebrow">Admin console</div>
+        <h1 class="page-title"><i class="bi bi-person-check"></i> Phân quyền môn học</h1>
+        <p class="page-copy">Gán giảng viên và sinh viên vào đúng môn học. Quyền này quyết định workspace nào người dùng có thể truy cập.</p>
+    </div>
+    <a class="btn-ui" asp-action="Users"><i class="bi bi-arrow-left"></i> Danh sách người dùng</a>
+</header>
+
+<section class="metric-row" aria-label="Tổng quan phân quyền">
+    <div class="metric">
+        <i class="bi bi-journal-bookmark metric-icon"></i>
+        <div class="metric-value">@Model.Subjects.Count</div>
+        <div class="metric-label">Môn học</div>
+    </div>
+    <div class="metric">
+        <i class="bi bi-person-check metric-icon"></i>
+        <div class="metric-value">@Model.Memberships.Count</div>
+        <div class="metric-label">Lượt phân quyền</div>
+    </div>
+    <div class="metric">
+        <i class="bi bi-person-workspace metric-icon"></i>
+        <div class="metric-value">@leadCount</div>
+        <div class="metric-label">Trưởng môn</div>
+    </div>
+    <div class="metric">
+        <i class="bi bi-mortarboard metric-icon"></i>
+        <div class="metric-value">@lecturerCount / @studentCount</div>
+        <div class="metric-label">Giảng viên / sinh viên</div>
+    </div>
+</section>
+
+<section class="panel" style="margin-bottom:18px">
+    <div class="panel-head">
+        <div>
+            <div class="panel-title"><i class="bi bi-person-badge"></i> Chỉ định Trưởng môn</div>
+            <div class="panel-note">Trưởng môn thay Admin vận hành môn học: phân công giảng viên/sinh viên, sửa thông tin môn và quản lý tài liệu.</div>
+        </div>
+        <span class="badge success"><i class="bi bi-shield-check"></i> Mỗi môn một Trưởng môn</span>
+    </div>
+    <form asp-action="AddMembership" method="post" class="form-grid">
+        <input type="hidden" name="RoleInSubject" value="SubjectLead" />
+        <div class="form-field">
+            <label for="leadSubjectId">Môn học cần phân công</label>
+            <select id="leadSubjectId" name="SubjectId" class="select-ui" required>
+                @foreach (var subject in Model.Subjects)
+                {
+                    var currentLead = Model.Memberships.FirstOrDefault(item =>
+                        item.SubjectId == subject.Id &&
+                        item.RoleInSubject == "SubjectLead");
+                    <option value="@subject.Id">@subject.Name @(currentLead == null ? "· Chưa có Trưởng môn" : $"· Hiện tại: {currentLead.UserEmail}")</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="leadUserId">Chọn giảng viên làm Trưởng môn</label>
+            <select id="leadUserId" name="UserId" class="select-ui" required>
+                @foreach (var lecturer in Model.Users.Where(user => user.Role == "Lecturer"))
+                {
+                    <option value="@lecturer.UserId">@lecturer.Email</option>
+                }
+            </select>
+        </div>
+        <button class="btn-ui primary" type="submit"><i class="bi bi-person-check"></i> Chỉ định Trưởng môn</button>
+    </form>
+    @if (!Model.Users.Any(user => user.Role == "Lecturer"))
+    {
+        <div class="empty">Chưa có tài khoản Lecturer. Hãy tạo hoặc đổi role người dùng thành Lecturer trước.</div>
+    }
+</section>
+
+<section class="panel" style="margin-bottom:18px">
+    <div class="panel-head">
+        <div>
+            <div class="panel-title">Thêm người dùng vào môn học</div>
+            <div class="panel-note">Gán giảng viên giảng dạy hoặc sinh viên theo học. Việc chỉ định Trưởng môn thực hiện ở khối phía trên.</div>
+        </div>
+    </div>
+    <form asp-action="AddMembership" method="post" class="form-grid">
+        <div class="form-field">
+            <label for="subjectId">Môn học</label>
+            <select id="subjectId" name="SubjectId" class="select-ui">
+                @foreach (var subject in Model.Subjects)
+                {
+                    <option value="@subject.Id">@subject.Name</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="userId">Tài khoản</label>
+            <select id="userId" name="UserId" class="select-ui">
+                @foreach (var user in Model.Users)
+                {
+                    <option value="@user.UserId">@user.Email</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="roleInSubject">Vai trò trong môn</label>
+            <select id="roleInSubject" name="RoleInSubject" class="select-ui">
+                <option value="Lecturer">Giảng viên</option>
+                <option value="Student">Sinh viên</option>
+            </select>
+        </div>
+        <button class="btn-ui primary" type="submit"><i class="bi bi-plus-lg"></i> Thêm quyền</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <div class="panel-title">Danh sách quyền truy cập</div>
+            <div class="panel-note">Xóa quyền khi người dùng không còn tham gia môn học.</div>
+        </div>
+        <span class="badge success"><i class="bi bi-check-circle"></i> @Model.Memberships.Count quyền</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Môn học</th>
+                    <th>Tài khoản</th>
+                    <th>Vai trò trong môn</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var membership in Model.Memberships)
+                {
+                    <tr>
+                        <td><span class="user-name">@membership.SubjectName</span></td>
+                        <td>@membership.UserEmail</td>
+                        <td><span class="badge"><i class="bi bi-person"></i> @membership.RoleInSubject</span></td>
+                        <td>
+                            <form asp-action="RemoveMembership" method="post">
+                                <input type="hidden" name="membershipId" value="@membership.Id" />
+                                <button class="btn-ui danger icon" type="submit" title="Xóa quyền" aria-label="Xóa quyền của @membership.UserEmail"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Memberships.Any())
+                {
+                    <tr><td class="empty" colspan="4">Chưa có quyền truy cập nào được gán.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

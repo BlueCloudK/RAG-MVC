@@ -1,0 +1,83 @@
+@model ServiceLayer.Models.AuditDashboardDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Activity audit";
+    ViewData["AdminActive"] = "activity";
+}
+
+<header class="page-head">
+    <div>
+        <div class="eyebrow">Privacy-safe audit</div>
+        <h1 class="page-title"><i class="bi bi-activity"></i> Activity audit</h1>
+        <p class="page-copy">Tracks operational events such as login, account changes, uploads, indexing, subject access, and chat usage. Chat text and document content are not stored in audit logs.</p>
+    </div>
+    <a class="btn-ui" asp-action="Users"><i class="bi bi-people"></i> Users</a>
+</header>
+
+<section class="panel" style="margin-bottom:18px;">
+    <div class="panel-head">
+        <div>
+            <div class="panel-title">Subject chat usage</div>
+            <div class="panel-note">Admin sees all subjects. Lecturer-scoped analytics use the same service but only return their assigned subjects.</div>
+        </div>
+        <span class="badge"><i class="bi bi-chat-dots"></i> @Model.SubjectUsage.Sum(s => s.QuestionCount) questions</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Questions</th>
+                    <th>Sessions</th>
+                    <th>Last activity</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var subject in Model.SubjectUsage)
+                {
+                    <tr>
+                        <td><strong>@subject.SubjectName</strong><br /><span class="user-email">@subject.SubjectCode</span></td>
+                        <td>@subject.QuestionCount</td>
+                        <td>@subject.SessionCount</td>
+                        <td>@(subject.LastAskedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "No chat yet")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <div class="panel-title">Recent operational logs</div>
+            <div class="panel-note">No question body, answer body, or document text is stored here.</div>
+        </div>
+        <span class="badge success"><i class="bi bi-shield-check"></i> privacy-safe</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>Summary</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model.RecentLogs)
+                {
+                    <tr>
+                        <td>@log.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><strong>@log.ActorEmail</strong><br /><span class="user-email">@log.ActorRole</span></td>
+                        <td>@log.Action</td>
+                        <td>@log.EntityType @(log.EntityId.HasValue ? $"#{log.EntityId}" : "")</td>
+                        <td>@log.Summary</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
